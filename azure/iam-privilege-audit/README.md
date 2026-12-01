@@ -14,30 +14,36 @@ Live multi-user Azure training tenant, Operative (Reader) access.
 
 <img width="1170" height="395" alt="RBAC0" src="https://github.com/user-attachments/assets/454de76d-ccc0-40ad-ac5f-93c4afa633cd" />
 
-<img width="1060" height="401" alt="RBAC1" src="https://github.com/user-attachments/assets/83994d05-acaa-4ba6-a188-4b0e2c603c3c" />
+<img width="1060" height="401" alt="RBAC11" src="https://github.com/user-attachments/assets/1dd7738c-e0e3-470c-a62c-e62f700dc6ae" />
+
 
 
 **Stage 2 (Command Line):** Next, I moved to Azure CLI, which is scriptable, repeatable, and exposes deleted accounts that the portal often buries. Running `az role assignment list --resource-group rg-madhatlabs-prod-cus` returned all assignments on the production resource group, but with empty `principalName` fields because my operative account is scoped too narrowly for the CLI's secondary lookup to Microsoft Entra. Cross-referencing the CLI output with the exported `az_roles_export.json` file revealed one assignment where `principalName` was genuinely blank (`null`). The user had been deleted from Entra ID, but their RBAC permission was never revoked. The second flag was in the `description` field of that orphaned assignment.
 
 <img width="1638" height="979" alt="RBAC2" src="https://github.com/user-attachments/assets/3f5a474d-131f-42ce-81ba-5d01a0a28b09" />
-<img width="1830" height="951" alt="RBAC3" src="https://github.com/user-attachments/assets/5534b7a2-cd2d-4bdc-be4b-578f6ddc19e4" />
+<img width="1830" height="951" alt="RBAC33" src="https://github.com/user-attachments/assets/cca9c985-463a-4426-b32c-a8013cb18ff4" />
 
 
 **Stage 3 (Azure Resource Graph):** Instead of checking one scope at a time, Azure Resource Graph lets you query the raw Azure Resource Manager (ARM) database across the entire tenant in a single KQL query. I queried the `authorizationresources` table for `microsoft.authorization/roleassignments` using the orphaned account's `principalId` from Stage 2. Filtering directly on that `principalId` returned no results because of my operative account's limited permissions, so I dropped the `principalId` filter and filtered on `description contains "MadHat"` to inspect visible role assignments and confirm the stale `principalId`.
 
-<img width="1920" height="1200" alt="RBAC4" src="https://github.com/user-attachments/assets/82945e46-ea58-4831-812a-07b0e6f0cb1f" />
+<img width="1920" height="1200" alt="RBAC44" src="https://github.com/user-attachments/assets/fd080bb6-b545-4083-8632-d61d6c1ad203" />
+
 
 
 **Stage 4 (Privileged Identity Management):** All three previous methods only show active access and miss who is *eligible* to elevate. Privileged Identity Management (PIM) fills that gap. Under **Manage -> Azure resources**, I selected the **Mad Hat Labs** subscription and the `rg-madhatlabs-rbac` resource group, clicked **Manage resource**, went into **Assignments**, and hit **Export** to pull both eligible and active permissions. At the resource group level, the report also resolved account names, which exposed an unwanted user containing the word `"delete"`.
 
-<img width="1920" height="1200" alt="RBAC5" src="https://github.com/user-attachments/assets/3257a207-0927-42db-9144-d4a94213e85d" />
+<img width="1920" height="1200" alt="RBAC55" src="https://github.com/user-attachments/assets/43e4e3f7-9dda-4db4-8121-38faeb9872d4" />
+
 <img width="1902" height="549" alt="RBAC6" src="https://github.com/user-attachments/assets/d5899df8-a1e1-4a96-a6ef-54319364fdbe" />
-<img width="1236" height="704" alt="RBAC7" src="https://github.com/user-attachments/assets/1ab42a01-79f5-43aa-bbf7-168f0949d58f" />
+
+<img width="1236" height="704" alt="RBAC77" src="https://github.com/user-attachments/assets/8d2597bc-46a3-4526-a9a9-bb42711f78e5" />
+
 
 
 **Stage 5 (The Hunt):** The final task was to track down an over-provisioned `Owner` account inside a hidden resource group by activating eligible access on my operative account. This turned out to be a two-step PIM chain. First, under **My roles -> Groups**, I activated the only available group: `madhat-operatives-pim`. That group didn't grant direct resource access on its own, but it unlocked two new eligible **Operative** role assignments under **My roles -> Azure resources**: `rg-madhatlabs-rbac` and the hidden resource group `rg-madhatlabs-hidden-pim`. Once I activated `Operative` on `rg-madhatlabs-hidden-pim`, I tried querying `authorizationresources` in Resource Graph Explorer, which still came back empty even after changing the scope. Switching to Azure CLI and running `az role assignment list --resource-group rg-madhatlabs-hidden-pim` hit the ARM control plane directly at that exact resource group path, pulled the permissions list right away, and revealed the over-provisioned `Owner` account along with the final flag in the `description` field.
 
-<img width="1807" height="877" alt="RBAC8" src="https://github.com/user-attachments/assets/41a3c1c1-4012-4086-8b05-12ca099e0b4c" />
+
+<img width="1807" height="877" alt="RBAC88" src="https://github.com/user-attachments/assets/f1a1c72f-c9c6-4e45-8441-416e185d483c" />
 
 
 ## What broke / what surprised me
