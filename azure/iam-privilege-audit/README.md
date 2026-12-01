@@ -22,7 +22,8 @@ Live multi-user Azure training tenant, Operative (Reader) access.
 
 <img width="1638" height="979" alt="RBAC22" src="https://github.com/user-attachments/assets/554d931b-6524-46e1-a440-ad347188ac15" />
 
-<img width="1830" height="951" alt="RBAC33" src="https://github.com/user-attachments/assets/cca9c985-463a-4426-b32c-a8013cb18ff4" />
+<img width="1830" height="951" alt="RBAC33" src="https://github.com/user-attachments/assets/779d1e7d-ffcf-4f9f-9588-e8b953fe78d1" />
+
 
 
 **Stage 3 (Azure Resource Graph):** Instead of checking one scope at a time, Azure Resource Graph lets you query the raw Azure Resource Manager (ARM) database across the entire tenant in a single KQL query. I queried the `authorizationresources` table for `microsoft.authorization/roleassignments` using the orphaned account's `principalId` from Stage 2. Filtering directly on that `principalId` returned no results because of my operative account's limited permissions, so I dropped the `principalId` filter and filtered on `description contains "MadHat"` to inspect visible role assignments and confirm the stale `principalId`.
@@ -44,7 +45,8 @@ Live multi-user Azure training tenant, Operative (Reader) access.
 **Stage 5 (The Hunt):** The final task was to track down an over-provisioned `Owner` account inside a hidden resource group by activating eligible access on my operative account. This turned out to be a two-step PIM chain. First, under **My roles -> Groups**, I activated the only available group: `madhat-operatives-pim`. That group didn't grant direct resource access on its own, but it unlocked two new eligible **Operative** role assignments under **My roles -> Azure resources**: `rg-madhatlabs-rbac` and the hidden resource group `rg-madhatlabs-hidden-pim`. Once I activated `Operative` on `rg-madhatlabs-hidden-pim`, I tried querying `authorizationresources` in Resource Graph Explorer, which still came back empty even after changing the scope. Switching to Azure CLI and running `az role assignment list --resource-group rg-madhatlabs-hidden-pim` hit the ARM control plane directly at that exact resource group path, pulled the permissions list right away, and revealed the over-provisioned `Owner` account along with the final flag in the `description` field.
 
 
-<img width="1807" height="877" alt="RBAC88" src="https://github.com/user-attachments/assets/f1a1c72f-c9c6-4e45-8441-416e185d483c" />
+<img width="1807" height="877" alt="RBAC88" src="https://github.com/user-attachments/assets/04871ef3-abf0-431e-abed-7377a2b2928a" />
+
 
 
 ## What broke / what surprised me
