@@ -20,7 +20,8 @@ Live multi-user Azure training tenant, Operative (Reader) access.
 
 **Stage 2 (Command Line):** Next, I moved to Azure CLI, which is scriptable, repeatable, and exposes deleted accounts that the portal often buries. Running `az role assignment list --resource-group rg-madhatlabs-prod-cus` returned all assignments on the production resource group, but with empty `principalName` fields because my operative account is scoped too narrowly for the CLI's secondary lookup to Microsoft Entra. Cross-referencing the CLI output with the exported `az_roles_export.json` file revealed one assignment where `principalName` was genuinely blank (`null`). The user had been deleted from Entra ID, but their RBAC permission was never revoked. The second flag was in the `description` field of that orphaned assignment.
 
-<img width="1638" height="979" alt="RBAC2" src="https://github.com/user-attachments/assets/3f5a474d-131f-42ce-81ba-5d01a0a28b09" />
+<img width="1638" height="979" alt="RBAC22" src="https://github.com/user-attachments/assets/554d931b-6524-46e1-a440-ad347188ac15" />
+
 <img width="1830" height="951" alt="RBAC33" src="https://github.com/user-attachments/assets/cca9c985-463a-4426-b32c-a8013cb18ff4" />
 
 
