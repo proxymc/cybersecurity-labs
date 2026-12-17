@@ -6,7 +6,7 @@ I picked up a ticket from the app team that read:
 
 > "Our new service can reach the customer-data storage account, but I don't understand why or how. Can someone walk me through the network path?"
 
-My job was to trace what actually happens on the network—layer by layer—and reply to the app team with a clear explanation.
+My job was to trace what actually happens on the network layer-by-layer and reply to the app team with a clear explanation.
 
 ## Environment
 
