@@ -21,7 +21,7 @@ Contact: drzazgapawel84@gmail.com
 | 2 | [The Stolen Identity](./azure/the-stolen-identity/) | App registration attack kill chain (Entra ID) | Completed |
 | 3 | [Privilege Audit](./azure/iam-privilege-audit/) | RBAC and least privilege | Completed |
 | 4 | [The Friday Deploy](./azure/the-friday-deploy/) | Compute attack surface | Completed |
-| 5 | Network the Operative | Network segmentation | coming, week 5 |
+| 5 | [Network the Operative](./azure/network-the-operative/) | Network segmentation | Completed |
 | 6 | Bucket Looting | Storage exposure hunting | coming, week 6 |
 | 7 | Find the Anomaly | Log analysis and KQL | coming, week 7 |
 | 8 | Hunt the Threat | SIEM operations (Sentinel) | coming, week 8 |
