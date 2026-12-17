@@ -61,7 +61,7 @@ Even though DNS is checked last in the portal, it runs first as a lookup rather 
 
 ## What Surprised Me
 
-What really caught me off guard is how misleading a route table looks on its own. With a single user-defined route sending `0.0.0.0/0` to a virtual appliance, my first instinct was that nothing leaves the subnet without hitting the firewall—and that a custom route automatically overrides Azure's system routes.
+What really caught me off guard is how misleading a route table looks on its own. With a single user-defined route sending `0.0.0.0/0` to a virtual appliance, my first instinct was that nothing leaves the subnet without hitting the firewall, and that a custom route automatically overrides Azure's system routes.
 
 Instead, the private endpoint quietly injects its own `/32` system route for that one exact address. Because Azure checks longest prefix match before caring who created the route, the `/32` beats `0.0.0.0/0`. Storage traffic slips right past the forced tunnel, and the firewall never sees it.
 
