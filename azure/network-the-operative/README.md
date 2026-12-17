@@ -68,6 +68,7 @@ Instead, the private endpoint quietly injects its own `/32` system route for tha
 ## Ticket Reply
 
 Hi team, 
+
 I traced the path from the workload subnet to the storage account using read-only config in the portal, and your service is reaching it over the intended private setup. When the app asks for storage by name, Azure DNS follows the public `CNAME` to the `privatelink` name, and the linked private DNS zone answers with the private IP of the endpoint sitting inside your own subnet. The packet never leaves the VNet, which is why the NSG's outbound defaults allow it and why public access can stay disabled on the storage account. The firewall doesn't see any of this traffic because the endpoint's injected `/32` system route outranks the `0.0.0.0/0` forced tunnel on longest prefix match, so packets go straight to the endpoint instead of the virtual appliance. That is why it works, no changes needed on your side. 
 
 Cheers, 
